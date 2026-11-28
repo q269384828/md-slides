@@ -60,17 +60,19 @@ v1 先只准备 `base: './'` 与构建脚本，Pages 流程写入 README，不�
 | `git push`（经 `127.0.0.1:10090`） | ✅ 成功，`main` 已跟踪 `origin/main` |
 | topics | ✅ `markdown,slides,presentation,vue3,typescript,vite,oxlint` |
 | 构建 → `gh-pages` | ✅ 200 个文件已推送（含 `.nojekyll`） |
-| 启用 Pages（API） | ❌ `Your current plan does not support GitHub Pages for this repository. (HTTP 422)` |
+| 启用 Pages（API） | ⚠️ 私有仓库被拒（`HTTP 422`，Free 计划限制） |
+| 仓库转 public + 启用 Pages | ✅ 构建完成，<https://q269384828.github.io/md-slides/> 已实测可访问 |
 
 **关于推送失败**：本机 `.gitconfig` 里 `http.proxy` 被注释掉了，直连 GitHub 会被重置；
 实际是用 `git -c http.proxy=http://127.0.0.1:10090 -c https.proxy=http://127.0.0.1:10090 push` 通过的。
 若要长期生效，取消 `.gitconfig` 里那行注释即可（未擅自改动全局配置）。
 
-**关于 Pages**：GitHub Free 不支持**私有仓库**的 Pages。当前 `gh-pages` 分支已就绪，三条出路：
+**关于 Pages**：GitHub Free 不支持**私有仓库**的 Pages。最终采纳「转 public + 启用 Pages」：
+`gh repo edit --visibility public --accept-visibility-change-consequences` →
+`gh api -X POST repos/q269384828/md-slides/pages -f 'source[branch]=gh-pages' -f 'source[path]=/'`。
+构建约 20 秒完成，站点为 <https://q269384828.github.io/md-slides/>（`base: './'` 保证子路径可用）。
 
-1. 仓库转为 public → Pages 立即可用（`gh repo edit --visibility public` 后重跑本节第 4 步）；
-2. 升级到 Pro / Team → 私有仓库也能开 Pages；
-3. 换托管：Cloudflare Pages / Netlify / Vercel 均可直连该仓库，且支持私有仓库。
+> 若将来改回私有仓库，Pages 会随之下线；`gh-pages` 分支始终保持独立，可随时重新启用。
 
 ## 7. 回滚
 
