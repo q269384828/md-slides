@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppToolbar from './components/AppToolbar.vue'
 import DeckOutline from './components/DeckOutline.vue'
 import EmptyState from './components/EmptyState.vue'
@@ -10,6 +10,7 @@ import SlideStage from './components/SlideStage.vue'
 import SlideThumb from './components/SlideThumb.vue'
 import { compileDeck } from './core/compile'
 import { canvasSize, type Deck, type DeckConfig } from './core/types'
+import { useDeckNavigation } from './composables/useDeckNavigation'
 import { DEMO_MARKDOWN } from './samples'
 
 const source = ref('')
@@ -19,8 +20,10 @@ const overrides = reactive<Record<string, unknown>>({})
 const deck = ref<Deck | null>(null)
 const compiling = ref(false)
 const fatal = ref('')
-const current = ref(0)
-const step = ref(0)
+const nav = useDeckNavigation(deck)
+const { index: current, step, slide: currentSlide } = nav
+const nextSlide = nav.next
+const previousSlide = nav.previous
 const presenting = ref(false)
 const showSettings = ref(true)
 const printing = ref(false)
@@ -29,8 +32,6 @@ const dragging = ref(false)
 const overflow = ref(false)
 
 const fileInput = ref<HTMLInputElement | null>(null)
-
-const currentSlide = computed(() => deck.value?.slides[current.value] ?? null)
 
 let compileSeq = 0
 let debounceTimer: number | undefined
@@ -157,47 +158,12 @@ function onDrop(event: DragEvent): void {
 }
 
 function selectSlide(index: number): void {
-  const total = deck.value?.slides.length ?? 1
-  current.value = Math.min(Math.max(0, index), Math.max(0, total - 1))
-  // 直接跳转时展示最终状态，避免"点进去是一片空白"
-  step.value = deck.value?.slides[current.value]?.totalSteps ?? 0
+  nav.goTo(index)
 }
 
-/** 与演示模式一致的语义：先把本页分步走完，再翻页 */
-function nextSlide(): void {
-  const totalSteps = deck.value?.slides[current.value]?.totalSteps ?? 0
-  if (step.value < totalSteps) {
-    step.value += 1
-    return
-  }
-  if (current.value < (deck.value?.slides.length ?? 0) - 1) {
-    current.value += 1
-    step.value = 0
-  }
-}
-
-function previousSlide(): void {
-  if (step.value > 0) {
-    step.value -= 1
-    return
-  }
-  if (current.value > 0) {
-    current.value -= 1
-    step.value = deck.value?.slides[current.value]?.totalSteps ?? 0
-  }
-}
-
-let wheelLock = 0
-
-/** 滚轮翻页：节流 + 阈值，避免触控板惯性一次跳好几页 */
 function onStageWheel(event: WheelEvent): void {
   if (presenting.value) return
-  const now = Date.now()
-  if (now - wheelLock < 380) return
-  if (Math.abs(event.deltaY) < 24) return
-  wheelLock = now
-  if (event.deltaY > 0) nextSlide()
-  else previousSlide()
+  nav.handleWheel(event)
 }
 
 function startPresent(): void {
@@ -206,8 +172,7 @@ function startPresent(): void {
 }
 
 function onPresentClose(index: number): void {
-  current.value = index
-  step.value = deck.value?.slides[index]?.totalSteps ?? 0
+  nav.goTo(index)
   presenting.value = false
 }
 

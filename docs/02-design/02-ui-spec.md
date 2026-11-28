@@ -40,10 +40,13 @@
 | 全局 | `Ctrl/⌘ + P` | 预览模式切换 |
 | 全局 | `F5` | 进入演示 |
 | 编辑 | `Ctrl/⌘ + B` | 粗体（CodeMirror wrap） |
-| 演示 | `→` `↓` `Space` `PageDown` | 下一页 |
+| 演示 | `→` `↓` `Space` `PageDown` | 下一页（先走完本页分步） |
 | 演示 | `←` `↑` `PageUp` | 上一页 |
+| 演示 | 滚轮 | 同方向键（浏览模式同样支持） |
 | 演示 | `Home` / `End` | 首页 / 末页 |
 | 演示 | `S` / `O` / `Esc` | 备注 / 总览 / 退出 |
+
+> 浏览模式与演示模式共用同一个导航状态机（`useDeckNavigation`），差别只在外壳，见 [ADR-0022](../01-adr/0022-unified-navigation.md)。
 
 ## 5. 空状态与提示
 

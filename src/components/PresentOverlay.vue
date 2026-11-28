@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useDeckNavigation } from '../composables/useDeckNavigation'
 import type { Deck } from '../core/types'
 import SlideStage from './SlideStage.vue'
 import SlideThumb from './SlideThumb.vue'
@@ -11,19 +12,17 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (event: 'close', index: number): void }>()
 
-const index = ref(Math.min(props.startIndex, Math.max(0, props.deck.slides.length - 1)))
-const step = ref(0)
-const direction = ref(1)
+// 演示模式与浏览模式共用同一个导航状态机，只在外壳上不同
+const nav = useDeckNavigation(computed(() => props.deck))
+const { index, step, direction, slide, total, totalSteps, progress } = nav
+const next = nav.next
+
 const showNotes = ref(false)
 const showOverview = ref(false)
 const showHelp = ref(false)
 const elapsed = ref(0)
 
-const total = computed(() => props.deck.slides.length)
-const slide = computed(() => props.deck.slides[index.value])
-const totalSteps = computed(() => slide.value?.totalSteps ?? 0)
 const transition = computed(() => slide.value?.directives.transition ?? 'fade')
-const progress = computed(() => (total.value ? ((index.value + 1) / total.value) * 100 : 0))
 const nextSlide = computed(() => props.deck.slides[index.value + 1] ?? null)
 
 let tick: number | undefined
@@ -33,53 +32,18 @@ function formatTime(seconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 }
 
-function next(): void {
-  // 先把本页的分步消费完，再翻页（与 Slidev 的 click 机制一致）
-  if (step.value < totalSteps.value) {
-    step.value += 1
-    return
-  }
-  if (index.value < total.value - 1) {
-    direction.value = 1
-    index.value += 1
-    step.value = 0
-  }
-}
-
-function previous(): void {
-  if (step.value > 0) {
-    step.value -= 1
-    return
-  }
-  if (index.value > 0) {
-    direction.value = -1
-    index.value -= 1
-    step.value = props.deck.slides[index.value]?.totalSteps ?? 0
-  }
-}
-
-function goTo(target: number): void {
-  direction.value = target >= index.value ? 1 : -1
-  index.value = target
-  step.value = props.deck.slides[target]?.totalSteps ?? 0
-  showOverview.value = false
-}
-
 function close(): void {
   emit('close', index.value)
 }
 
-let wheelLock = 0
-
-/** 滚轮翻页：节流 + 阈值，避免触控板惯性一次跳好几页 */
 function onWheel(event: WheelEvent): void {
   if (showOverview.value) return
-  const now = Date.now()
-  if (now - wheelLock < 380) return
-  if (Math.abs(event.deltaY) < 24) return
-  wheelLock = now
-  if (event.deltaY > 0) next()
-  else previous()
+  nav.handleWheel(event)
+}
+
+function goToSlide(target: number): void {
+  nav.goTo(target)
+  showOverview.value = false
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -89,21 +53,19 @@ function onKeydown(event: KeyboardEvent): void {
     case 'PageDown':
     case ' ':
       event.preventDefault()
-      next()
+      nav.next()
       break
     case 'ArrowLeft':
     case 'ArrowUp':
     case 'PageUp':
       event.preventDefault()
-      previous()
+      nav.previous()
       break
     case 'Home':
-      index.value = 0
-      step.value = 0
+      nav.goTo(0, { reveal: false })
       break
     case 'End':
-      index.value = total.value - 1
-      step.value = props.deck.slides[index.value]?.totalSteps ?? 0
+      nav.goTo(total.value - 1)
       break
     case 's':
     case 'S':
@@ -126,6 +88,7 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 onMounted(() => {
+  nav.goTo(props.startIndex, { reveal: false })
   window.addEventListener('keydown', onKeydown)
   tick = window.setInterval(() => {
     elapsed.value += 1
@@ -147,7 +110,12 @@ onBeforeUnmount(() => {
       class="present"
       :style="{ '--transition-duration': `${deck.config.transitionDuration}ms` }"
     >
-      <div class="present__stage" :style="{ '--dir': direction }" @click.self="next" @wheel.prevent="onWheel">
+      <div
+        class="present__stage"
+        :style="{ '--dir': direction }"
+        @click.self="next"
+        @wheel.prevent="onWheel"
+      >
         <Transition :name="`md-${transition}`">
           <div v-if="slide" :key="slide.number" class="present__slide">
             <SlideStage :slide="slide" :config="deck.config" :step="step" />
@@ -193,7 +161,7 @@ onBeforeUnmount(() => {
           :key="item.number"
           type="button"
           :class="{ 'is-active': itemIndex === index }"
-          @click="goTo(itemIndex)"
+          @click="goToSlide(itemIndex)"
         >
           <SlideThumb :slide="item" :config="deck.config" :width="300" />
         </button>
@@ -202,8 +170,8 @@ onBeforeUnmount(() => {
       <aside v-if="showHelp" class="present__notes">
         <h3>快捷键</h3>
         <div class="present__notes-body">
-          → / Space：下一页
-          ←：上一页
+          → / ↓ / Space / 滚轮下：下一页（先走完本页分步）
+          ← / ↑ / 滚轮上：上一页
           Home / End：首页 / 末页
           S：演讲者备注
           O：总览

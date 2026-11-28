@@ -109,7 +109,7 @@ animate: none
 
 - 转场：Vue `<Transition :name="transitionName">`，纯 CSS `@keyframes`；`slide` 用 `--dir`（前进 +1 / 后退 -1）做方向感知。
 - 入场：`.slide.is-entering .slot > *` 逐个子元素 `animation-delay: calc(var(--i) * var(--animate-delay))`，`--i` 由渲染器按 DOM 顺序注入（0..n），最多 12 个。
-- 分步：`<!-- fragment -->` 把内容切成 steps，演示模式下 `→` 先在页内推进 step，到末步才翻页；step 之间用 `opacity/translate` 过渡。
+- 分步：`::: steps`（或裸 `<!-- step -->`）把内容切成 steps，浏览/演示模式下 `→` 先在页内推进 step，到末步才翻页；隐藏只改 `opacity`，保留占位（见 ADR-0021、ADR-0022）。
 - **强制约束**：`@media (prefers-reduced-motion: reduce)` 时全部退化为 `none`——无障碍优先于炫技。
 
 ### 2.3 为什么默认是 `fade` 而不是更花哨的
