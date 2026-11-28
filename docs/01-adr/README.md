@@ -25,6 +25,7 @@
 | [0018](./0018-config-layers.md) | 配置分层 + `defaults` / `themeConfig` / `canvasWidth` / 页级字段 | 已定 | 每个机制约 20 行，解决大量重复配置 |
 | [0019](./0019-syntax-modes.md) | **只保留一套语法**（`md-slides`），不做兼容模式 | 已定 | Slidev 的启发式依赖构建期报错；浏览器里猜错无感知 |
 | [0020](./0020-build-vs-adopt.md) | **自研而非直接用 Slidev/Marp** | 已定 | 核心差异是**浏览器运行时解析** + 布局数据化 + 判定可解释 |
+| [0021](./0021-progressive-disclosure.md) | 渐进显示用 `::: steps` 与 `<!-- step -->` | 已定 | 抄 Slidev 的"计数器 + 类切换 + 先消费后翻页"，但语法保持纯 Markdown |
 
 ## 记录新决策的方法
 

@@ -12,6 +12,7 @@ const props = defineProps<{
 const emit = defineEmits<{ (event: 'close', index: number): void }>()
 
 const index = ref(Math.min(props.startIndex, Math.max(0, props.deck.slides.length - 1)))
+const step = ref(0)
 const direction = ref(1)
 const showNotes = ref(false)
 const showOverview = ref(false)
@@ -20,6 +21,7 @@ const elapsed = ref(0)
 
 const total = computed(() => props.deck.slides.length)
 const slide = computed(() => props.deck.slides[index.value])
+const totalSteps = computed(() => slide.value?.totalSteps ?? 0)
 const transition = computed(() => slide.value?.directives.transition ?? 'fade')
 const progress = computed(() => (total.value ? ((index.value + 1) / total.value) * 100 : 0))
 const nextSlide = computed(() => props.deck.slides[index.value + 1] ?? null)
@@ -32,22 +34,34 @@ function formatTime(seconds: number): string {
 }
 
 function next(): void {
+  // 先把本页的分步消费完，再翻页（与 Slidev 的 click 机制一致）
+  if (step.value < totalSteps.value) {
+    step.value += 1
+    return
+  }
   if (index.value < total.value - 1) {
     direction.value = 1
     index.value += 1
+    step.value = 0
   }
 }
 
 function previous(): void {
+  if (step.value > 0) {
+    step.value -= 1
+    return
+  }
   if (index.value > 0) {
     direction.value = -1
     index.value -= 1
+    step.value = props.deck.slides[index.value]?.totalSteps ?? 0
   }
 }
 
 function goTo(target: number): void {
   direction.value = target >= index.value ? 1 : -1
   index.value = target
+  step.value = props.deck.slides[target]?.totalSteps ?? 0
   showOverview.value = false
 }
 
@@ -72,9 +86,11 @@ function onKeydown(event: KeyboardEvent): void {
       break
     case 'Home':
       index.value = 0
+      step.value = 0
       break
     case 'End':
       index.value = total.value - 1
+      step.value = props.deck.slides[index.value]?.totalSteps ?? 0
       break
     case 's':
     case 'S':
@@ -121,7 +137,7 @@ onBeforeUnmount(() => {
       <div class="present__stage" :style="{ '--dir': direction }" @click.self="next">
         <Transition :name="`md-${transition}`">
           <div v-if="slide" :key="slide.number" class="present__slide">
-            <SlideStage :slide="slide" :config="deck.config" />
+            <SlideStage :slide="slide" :config="deck.config" :step="step" />
           </div>
         </Transition>
       </div>
@@ -131,6 +147,7 @@ onBeforeUnmount(() => {
       <div class="present__hud">
         <span>{{ index + 1 }} / {{ total }}</span>
         <span>{{ formatTime(elapsed) }}</span>
+        <span v-if="totalSteps > 0">分步 {{ step }} / {{ totalSteps }}</span>
         <span>{{ slide?.layoutLabel }}</span>
         <span style="flex: 1" />
         <button type="button" class="btn btn--ghost" @click="showNotes = !showNotes">

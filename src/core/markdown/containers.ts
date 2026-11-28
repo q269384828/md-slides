@@ -2,7 +2,7 @@ import type { MarkdownIt } from 'markdown-it'
 import markerContainer from 'markdown-it-container'
 import { escapeHtml } from '../escape'
 
-const CONTAINERS = ['notes', 'left', 'right', 'media', 'side', 'tip', 'warn', 'info'] as const
+const CONTAINERS = ['notes', 'left', 'right', 'media', 'side', 'steps', 'tip', 'warn', 'info'] as const
 
 /**
  * 容器统一渲染成 `.md-block`，具体样式由 CSS 决定。

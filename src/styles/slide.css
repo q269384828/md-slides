@@ -608,6 +608,28 @@
   animation-delay: calc(var(--animate-delay, 60ms) * 5);
 }
 
+/* ---------- 渐进显示（ADR-0021） ---------- */
+
+.slide [data-step] {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.slide .is-step-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide [data-step] {
+    transition: none;
+  }
+
+  .slide .is-step-hidden {
+    transform: none;
+  }
+}
+
 /* ---------- 页面转场（演示模式） ---------- */
 
 .md-fade-enter-active,

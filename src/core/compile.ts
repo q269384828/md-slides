@@ -10,12 +10,14 @@ import {
   findSlideTitle,
   type MdToken,
   type SlotChunk,
+  type TokenBlock,
 } from './layout/extract'
 import { buildLayoutRegistry } from './layout/registry'
 import { createMarkdown } from './markdown/createMarkdown'
 import { getHighlighter, highlightCode, prepareLanguages, shikiThemeFor, type HighlighterLike } from './markdown/highlight'
 import { splitSlotChunks } from './slots'
 import { splitDeck } from './splitter'
+import { expandSteps } from './steps'
 import {
   INHERITABLE_KEYS,
   themeTone,
@@ -140,7 +142,16 @@ export async function compileDeck(source: string, options: CompileOptions = {}):
     const chunks: SlotChunk[] = slotSplit.chunks.map((chunk) =>
       createSlotChunk(chunk.name, md.parse(chunk.text, {}) as unknown as MdToken[]),
     )
-    return { segment, chunks, ignoredMarkers: slotSplit.ignored }
+
+    // 分步编号跨槽位连续（ADR-0021）
+    let stepCursor = 0
+    for (const chunk of chunks) {
+      const expanded = expandSteps(chunk.blocks, stepCursor)
+      chunk.blocks = expanded.blocks
+      stepCursor = expanded.totalSteps
+    }
+
+    return { segment, chunks, ignoredMarkers: slotSplit.ignored, totalSteps: stepCursor }
   })
 
   const languages = new Set<string>()
@@ -184,13 +195,18 @@ export async function compileDeck(source: string, options: CompileOptions = {}):
   const renderTokens = (tokens: MdToken[]): string =>
     md.renderer.render(tokens as unknown as never[], md.options, {})
 
+  const renderBlock = (block: TokenBlock): string => {
+    const html = renderTokens(block.tokens)
+    return block.step ? `<div class="step" data-step="${block.step}">${html}</div>` : html
+  }
+
   const slides: Slide[] = []
   const pageDefaults = config.defaults
   let inherited: SlideDirectives = {}
   let pageCounter = 0
   let hiddenCount = 0
 
-  for (const { segment, chunks, ignoredMarkers } of parsed) {
+  for (const { segment, chunks, ignoredMarkers, totalSteps } of parsed) {
     const slideDiagnostics: Diagnostic[] = []
 
     for (const marker of ignoredMarkers) {
@@ -250,6 +266,7 @@ export async function compileDeck(source: string, options: CompileOptions = {}):
       chunks,
       layout,
       render: renderTokens,
+      renderBlock,
       meta: {
         author: config.author,
         subtitle: config.subtitle,
@@ -307,6 +324,7 @@ export async function compileDeck(source: string, options: CompileOptions = {}):
         cleanFirstLine(segment.firstLine) ||
         `第 ${segment.number} 页`,
       headings: collectHeadings(chunks),
+      totalSteps,
       diagnostics: slideDiagnostics,
     })
   }

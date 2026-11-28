@@ -339,6 +339,9 @@ function extractTrailingNote(
     }
   }
   if (openIndex <= from) return { contentTo: to }
+  // 只有"整行以 <!-- 开头"的块级注释才算备注；
+  // 否则行内代码如 `<!-- step -->` 会被误吞（回归用例见 splitter.test.ts）
+  if (!lines[openIndex].trim().startsWith('<!--')) return { contentTo: to }
 
   const text = lines
     .slice(openIndex, closeIndex + 1)

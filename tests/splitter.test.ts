@@ -88,6 +88,14 @@ describe('splitDeck · 页首指令与页末备注', () => {
     const result = splitDeck(source)
     expect(result.segments[0].trailingNote).toBeUndefined()
   })
+
+  it('行内代码里的 <!-- --> 不会被误当成页末备注', () => {
+    const source = ['# A', '', '这一步用 `<!-- step -->` 手动分界。'].join('\n')
+    const result = splitDeck(source)
+
+    expect(result.segments[0].trailingNote).toBeUndefined()
+    expect(result.segments[0].raw).toContain('手动分界')
+  })
 })
 
 describe('splitDeck · headingDivider', () => {

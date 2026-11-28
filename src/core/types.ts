@@ -227,6 +227,8 @@ export interface Slide {
   notesHtml: string
   title: string
   headings: HeadingItem[]
+  /** 本页的分步总数；0 表示没有使用渐进显示 */
+  totalSteps: number
   diagnostics: Diagnostic[]
   /** 渲染层回填：内容是否超出画布 */
   overflow?: boolean

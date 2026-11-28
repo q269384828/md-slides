@@ -38,6 +38,8 @@ export interface TokenBlock {
   kind: BlockKind
   tag: string
   containerName?: string
+  /** 大于 0 表示该块属于某一个渐进显示步骤（ADR-0021） */
+  step?: number
   tokens: MdToken[]
 }
 
@@ -200,6 +202,8 @@ export interface ExtractOptions {
   chunks: SlotChunk[]
   layout: LayoutDefinition
   render: (tokens: MdToken[]) => string
+  /** 渲染整块；默认等于 render(block.tokens)。分步容器需要它来包一层 .step */
+  renderBlock?: (block: TokenBlock) => string
   meta: ExtractMeta
 }
 
@@ -223,6 +227,7 @@ function selectorsOf(slot: SlotDefinition): ContentSelector[] {
  */
 export function extractSlots(options: ExtractOptions): ExtractResult {
   const { layout, render, meta } = options
+  const renderBlock = options.renderBlock ?? ((block: TokenBlock) => render(block.tokens))
   const diagnostics: Diagnostic[] = []
 
   const chunkBlocks = options.chunks.map((chunk) => ({
@@ -288,7 +293,7 @@ export function extractSlots(options: ExtractOptions): ExtractResult {
         for (const block of found.blocks) consumed.add(block)
         return {
           html: found.blocks
-            .map((block) => render(found.inner ? innerTokens(block) : block.tokens))
+            .map((block) => (found.inner ? render(innerTokens(block)) : renderBlock(block)))
             .join('\n'),
           hasContent: true,
         }
@@ -298,7 +303,7 @@ export function extractSlots(options: ExtractOptions): ExtractResult {
         const h1 = findAcross((block) => block.kind === 'heading' && block.tag === 'h1')
         if (h1) {
           consumed.add(h1)
-          return { html: render(h1.tokens), hasContent: true }
+          return { html: renderBlock(h1), hasContent: true }
         }
         const any = findAcross((block) => block.kind === 'heading')
         if (any) {
@@ -306,7 +311,7 @@ export function extractSlots(options: ExtractOptions): ExtractResult {
           diagnostics.push(
             createDiagnostic('info', 'layout/title-fallback', '未找到 H1，已使用第一个标题作为页面标题'),
           )
-          return { html: render(any.tokens), hasContent: true }
+          return { html: renderBlock(any), hasContent: true }
         }
         continue
       }
@@ -317,7 +322,7 @@ export function extractSlots(options: ExtractOptions): ExtractResult {
         )
         if (!block) continue
         consumed.add(block)
-        return { html: render(block.tokens), hasContent: true }
+        return { html: renderBlock(block), hasContent: true }
       }
 
       if (selector.kind === 'container') {
@@ -342,14 +347,14 @@ export function extractSlots(options: ExtractOptions): ExtractResult {
         const block = findAcross((item) => item.kind === 'list')
         if (!block) continue
         consumed.add(block)
-        return { html: render(block.tokens), hasContent: true }
+        return { html: renderBlock(block), hasContent: true }
       }
 
       if (selector.kind === 'quote') {
         const block = findAcross((item) => item.kind === 'blockquote')
         if (!block) continue
         consumed.add(block)
-        return { html: render(block.tokens), hasContent: true }
+        return { html: renderBlock(block), hasContent: true }
       }
     }
 
@@ -371,7 +376,7 @@ export function extractSlots(options: ExtractOptions): ExtractResult {
     const remaining = ordered.flatMap((chunk) => unconsumed(chunk.blocks))
     for (const block of remaining) consumed.add(block)
     results.set(slot.key, {
-      html: remaining.map((block) => render(block.tokens)).join('\n'),
+      html: remaining.map((block) => renderBlock(block)).join('\n'),
       hasContent: remaining.length > 0,
     })
   }
@@ -386,7 +391,7 @@ export function extractSlots(options: ExtractOptions): ExtractResult {
           const slice = remaining.slice(order * per, order * per + per)
           for (const block of slice) consumed.add(block)
           results.set(key, {
-            html: slice.map((block) => render(block.tokens)).join('\n'),
+            html: slice.map((block) => renderBlock(block)).join('\n'),
             hasContent: slice.length > 0,
           })
         })

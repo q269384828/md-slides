@@ -8,6 +8,7 @@ import SlideCanvas from './SlideCanvas.vue'
 const props = defineProps<{
   slide: Slide
   config: DeckConfig
+  step?: number
 }>()
 
 const emit = defineEmits<{ (event: 'overflow', value: boolean): void }>()
@@ -46,7 +47,7 @@ onMounted(enhance)
   <div ref="host" class="stage">
     <div class="stage__inner" :style="innerStyle">
       <div ref="canvasHost" class="stage__canvas" :style="canvasStyle">
-        <SlideCanvas :slide="slide" :config="config" />
+        <SlideCanvas :slide="slide" :config="config" :step="step" />
       </div>
     </div>
   </div>

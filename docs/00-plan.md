@@ -10,7 +10,7 @@
 | v0.1 | 初始方案（含实时编辑 + 增量编译 + 四路导出） | — |
 | **v0.2** | **阶段一收缩为「文件 + 配置 → 编排 → 展示」**；实时编辑、增量编译、URL 分享、PPTX/PNG 移至后续阶段（见 ADR-0013）；新增 3 篇设计文档回答"分页可见性 / 布局定义 / 动效配置" | 评审意见 |
 | **v0.3** | **补齐开源方案调研**（Slidev / Marpit / reveal.js，见 [05-prior-art.md](./02-design/05-prior-art.md)）；采纳**指令级联 + `_` 单页**（ADR-0016）、**`::slot::` 槽位**（ADR-0017）、**`defaults`/`themeConfig`/`canvasWidth`**（ADR-0018）、**双语法模式 + `headingDivider`**（ADR-0019）；明确自研边界（ADR-0020） | "你怎么开始实现了，有参考开源方案吗" |
-| **v0.4** | **只保留一套语法**（撤销 slidev-compat 设想，ADR-0019 重写）；阶段一交付完成：82 文件、39 单测、lint/typecheck/build 全绿、GitHub 仓库 + Pages 上线 | 评审意见 + 实机验证 |
+| **v0.4** | **只保留一套语法**（撤销 slidev-compat 设想，ADR-0019 重写）；阶段一交付完成：lint/typecheck/build 全绿、GitHub 仓库 + Pages 上线；追加**渐进显示**（ADR-0021），单测 46 例 | 评审意见 + 实机验证 |
 
 > 阶段一验收标准见文末 §11。新增设计文档：
 > - [03-layout-system.md](./02-design/03-layout-system.md) —— 布局如何用数据定义

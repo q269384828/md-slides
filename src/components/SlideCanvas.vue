@@ -1,11 +1,30 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { canvasSize, type DeckConfig, type Slide } from '../core/types'
 
 const props = defineProps<{
   slide: Slide
   config: DeckConfig
+  /** 当前显示到第几步；不传表示全部显示（浏览、缩略图、打印） */
+  step?: number
 }>()
+
+const root = ref<HTMLElement | null>(null)
+const currentStep = computed(() => props.step ?? Number.POSITIVE_INFINITY)
+
+/** 渐进显示：隐藏只改 class，元素保留占位，版式不跳（ADR-0021） */
+async function applyStep(): Promise<void> {
+  await nextTick()
+  if (!root.value) return
+  const elements = Array.from(root.value.querySelectorAll<HTMLElement>('[data-step]'))
+  for (const element of elements) {
+    const value = Number(element.dataset.step ?? '0')
+    element.classList.toggle('is-step-hidden', value > currentStep.value)
+  }
+}
+
+watch([() => props.step, () => props.slide], applyStep, { flush: 'post' })
+onMounted(applyStep)
 
 const size = computed(() => canvasSize(props.config))
 
@@ -51,12 +70,14 @@ function slotClass(key: string, align?: 'start' | 'center' | 'end'): string[] {
 
 <template>
   <div
+    ref="root"
     class="slide"
     :class="extraClasses"
     :data-theme="config.theme"
     :data-layout="slide.layoutName"
     :data-animate="slide.directives.animate"
     :data-has-bg="hasBackground ? 'true' : 'false'"
+    :data-step-current="Number.isFinite(currentStep) ? currentStep : 'all'"
     :style="slideStyle"
   >
     <div v-if="hasBackground" class="slide__bg" />
