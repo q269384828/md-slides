@@ -1,0 +1,59 @@
+# 发布到 GitHub
+
+> 目标仓库：`https://github.com/q269384828/md-slides`
+> 本机已具备：git 2.45.2、gh 2.106.0（已登录 `q269384828`，scopes: repo / workflow / gist）
+
+## 1. 本地仓库
+
+```powershell
+cd F:\code\my-github\md-slides
+git init -b main
+git add -A
+git commit -m "feat: markdown to slides compiler"
+```
+
+## 2. 建远端并推送
+
+```powershell
+gh repo create md-slides --public --source . --remote origin --push `
+  --description "Markdown 实时编译为幻灯片的前端工具（Vue3 + TS + oxlint）"
+```
+
+> 若仓库已存在则改用：
+> `git remote add origin https://github.com/q269384828/md-slides.git && git push -u origin main`
+
+## 3. 远端设置（可选但建议）
+
+| 项 | 值 |
+|---|---|
+| Description | Markdown → Slides，纯前端实时编译，可导出 PDF/PPTX/PNG/HTML |
+| Topics | `markdown` `slides` `presentation` `vue3` `typescript` `vite` `oxlint` |
+| License | MIT |
+| Default branch | `main` |
+
+```powershell
+gh repo edit --add-topic markdown,slides,presentation,vue3,typescript,vite,oxlint
+```
+
+## 4. GitHub Pages（可选）
+
+若希望 `https://q269384828.github.io/md-slides/` 直接可用：
+
+1. `vite.config.ts` 设置 `base: './'`（相对路径，兼容仓库子路径与本地双击）；
+2. 推送 `dist` 到 `gh-pages` 分支，或在 Actions 中构建；
+3. `gh api -X POST repos/q269384828/md-slides/pages -f 'source[branch]=gh-pages'`。
+
+v1 先只准备 `base: './'` 与构建脚本，Pages 流程写入 README，不自动创建（避免未经确认就产生公开站点）。
+
+## 5. 分支与提交约定
+
+- 主干 `main` 保持可构建；
+- 提交信息：`feat: / fix: / docs: / chore: / test: / refactor:`
+- 每次提交包含 `Co-authored-by` 尾注（按工作区规则）。
+
+## 6. 回滚
+
+```powershell
+gh repo delete md-slides --yes      # 删除远端仓库（慎用）
+git reset --hard <sha>              # 本地回退
+```

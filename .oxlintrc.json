@@ -1,0 +1,14 @@
+{
+  "plugins": ["unicorn", "typescript", "oxc", "import", "vue"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "no-console": "off",
+    "typescript/no-explicit-any": "off",
+    "unicorn/prefer-query-selector": "off",
+    "import/no-unassigned-import": "off"
+  },
+  "ignorePatterns": ["dist/**", "node_modules/**", "src/samples/**"]
+}

@@ -1,0 +1,85 @@
+/* 主题 = 一组 CSS 变量。布局与结构完全不受影响，可运行时切换。 */
+
+.slide {
+  /* 逻辑画布（内联变量会覆盖） */
+  --canvas-w: 1280px;
+  --canvas-h: 720px;
+
+  /* 字体 */
+  --slide-font: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system,
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --slide-font-heading: var(--slide-font);
+  --slide-font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, 'Courier New',
+    monospace;
+
+  /* 字号 */
+  --slide-body: 26px;
+  --slide-h1: 54px;
+  --slide-h2: 36px;
+  --slide-h3: 28px;
+  --slide-radius: 14px;
+
+  /* 默认主题：midnight */
+  --slide-bg: radial-gradient(120% 120% at 12% 0%, #18243d 0%, #0d1117 52%, #080b10 100%);
+  --slide-fg: #e6edf3;
+  --slide-muted: #94a3b8;
+  --slide-accent: #5eead4;
+  --slide-accent-2: #818cf8;
+  --slide-line: rgba(148, 163, 184, 0.24);
+  --slide-code-bg: #0b1017;
+  --slide-block-bg: rgba(148, 163, 184, 0.1);
+}
+
+.slide[data-theme='midnight'] {
+  --slide-bg: radial-gradient(120% 120% at 12% 0%, #18243d 0%, #0d1117 52%, #080b10 100%);
+  --slide-fg: #e6edf3;
+  --slide-muted: #94a3b8;
+  --slide-accent: #5eead4;
+  --slide-accent-2: #818cf8;
+  --slide-line: rgba(148, 163, 184, 0.24);
+  --slide-code-bg: #0b1017;
+}
+
+.slide[data-theme='aurora'] {
+  --slide-bg: linear-gradient(150deg, #0b1020 0%, #141a3c 45%, #08202c 100%);
+  --slide-fg: #eef1ff;
+  --slide-muted: #9aa6d4;
+  --slide-accent: #a78bfa;
+  --slide-accent-2: #22d3ee;
+  --slide-line: rgba(167, 139, 250, 0.26);
+  --slide-code-bg: #0a0f1e;
+  --slide-block-bg: rgba(167, 139, 250, 0.12);
+}
+
+.slide[data-theme='paper'] {
+  --slide-bg: linear-gradient(180deg, #fdfbf7 0%, #f7f2e8 100%);
+  --slide-fg: #26211c;
+  --slide-muted: #6f6459;
+  --slide-accent: #b45309;
+  --slide-accent-2: #0f766e;
+  --slide-line: rgba(38, 33, 28, 0.16);
+  --slide-code-bg: #f1ebdf;
+  --slide-block-bg: rgba(146, 64, 14, 0.07);
+}
+
+.slide[data-theme='minimal'] {
+  --slide-bg: #ffffff;
+  --slide-fg: #0f172a;
+  --slide-muted: #64748b;
+  --slide-accent: #2563eb;
+  --slide-accent-2: #0f172a;
+  --slide-line: rgba(15, 23, 42, 0.12);
+  --slide-code-bg: #f6f8fa;
+  --slide-block-bg: rgba(37, 99, 235, 0.06);
+}
+
+.slide[data-theme='solar'] {
+  --slide-bg: linear-gradient(160deg, #fff9ef 0%, #fde9cd 100%);
+  --slide-fg: #3d2c22;
+  --slide-muted: #7c6553;
+  --slide-accent: #ea580c;
+  --slide-accent-2: #0d9488;
+  --slide-line: rgba(61, 44, 34, 0.16);
+  --slide-code-bg: #fbeed8;
+  --slide-block-bg: rgba(234, 88, 12, 0.08);
+}

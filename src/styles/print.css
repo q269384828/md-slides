@@ -1,0 +1,50 @@
+/* 打印：每个 .print-page 一页，逻辑尺寸即物理尺寸，矢量输出。 */
+
+.print-root {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    overflow: visible !important;
+    height: auto !important;
+    background: #fff !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .app.is-printing > *:not(.print-root) {
+    display: none !important;
+  }
+
+  .app.is-printing {
+    height: auto;
+    overflow: visible;
+  }
+
+  .print-root {
+    display: block;
+  }
+
+  .print-page {
+    position: relative;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .slide {
+    animation: none !important;
+  }
+}
