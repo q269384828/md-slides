@@ -63,7 +63,8 @@ const answer = 42
 | 显隐 | 隐藏只加 `.is-step-hidden { opacity: 0; pointer-events: none }`，**保留占位** |
 | 翻页 | `next()` 先 `step++` 直到 `totalSteps`，再换页；`prev()` 反之 |
 | 进入页面 | 向前翻页从 `step = 0` 开始；向后翻页直接 `step = totalSteps`（整页已展开） |
-| 浏览/缩略图/打印 | `step = ∞`，始终全显 |
+| 浏览模式 | 与演示一致（`→`/`←`/滚轮都会消费分步），跳转时直接展开到最后一步 |
+| 缩略图 / 打印 | `step = ∞`，始终全显 |
 
 ## 备选方案
 

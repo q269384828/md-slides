@@ -69,6 +69,19 @@ function close(): void {
   emit('close', index.value)
 }
 
+let wheelLock = 0
+
+/** 滚轮翻页：节流 + 阈值，避免触控板惯性一次跳好几页 */
+function onWheel(event: WheelEvent): void {
+  if (showOverview.value) return
+  const now = Date.now()
+  if (now - wheelLock < 380) return
+  if (Math.abs(event.deltaY) < 24) return
+  wheelLock = now
+  if (event.deltaY > 0) next()
+  else previous()
+}
+
 function onKeydown(event: KeyboardEvent): void {
   switch (event.key) {
     case 'ArrowRight':
@@ -134,7 +147,7 @@ onBeforeUnmount(() => {
       class="present"
       :style="{ '--transition-duration': `${deck.config.transitionDuration}ms` }"
     >
-      <div class="present__stage" :style="{ '--dir': direction }" @click.self="next">
+      <div class="present__stage" :style="{ '--dir': direction }" @click.self="next" @wheel.prevent="onWheel">
         <Transition :name="`md-${transition}`">
           <div v-if="slide" :key="slide.number" class="present__slide">
             <SlideStage :slide="slide" :config="deck.config" :step="step" />

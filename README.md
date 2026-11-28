@@ -85,7 +85,7 @@ layout: two-cols
 - **级联**：不带 `_` 的指令作用于本页及之后所有页；`_footer` 这类只作用于本页
 - **槽位**：`::right::` 等标记切分内容，`::: tip` 这类三冒号是语义容器
 - **自动分页**：`headingDivider: 2` 让普通文章直接变成幻灯片
-- **渐进显示**：`::: steps` 逐条出现，`<!-- step -->` 手动分界；演示时 `→` 先走完本页分步再翻页
+- **渐进显示**：`::: steps` 逐条出现，`<!-- step -->` 手动分界；演示与浏览都支持 `→` / 滚轮
 - **布局**：`default` `center` `cover` `intro` `section` `quote` `fact` `statement` `end` `full` `none` `two-cols` `two-cols-header` `image-left` `image-right` `image` `full-image`，也可以在 `deck.config.json` 里用 JSON 自定义
 
 ---

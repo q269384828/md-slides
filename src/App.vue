@@ -20,6 +20,7 @@ const deck = ref<Deck | null>(null)
 const compiling = ref(false)
 const fatal = ref('')
 const current = ref(0)
+const step = ref(0)
 const presenting = ref(false)
 const showSettings = ref(true)
 const printing = ref(false)
@@ -63,6 +64,7 @@ async function runCompile(): Promise<void> {
     if (current.value > result.slides.length - 1) {
       current.value = Math.max(0, result.slides.length - 1)
     }
+    step.value = result.slides[current.value]?.totalSteps ?? 0
     document.title = `${result.meta.title} · MD Slides`
   } catch (error) {
     if (seq !== compileSeq) return
@@ -155,15 +157,47 @@ function onDrop(event: DragEvent): void {
 }
 
 function selectSlide(index: number): void {
-  current.value = Math.min(Math.max(0, index), Math.max(0, (deck.value?.slides.length ?? 1) - 1))
+  const total = deck.value?.slides.length ?? 1
+  current.value = Math.min(Math.max(0, index), Math.max(0, total - 1))
+  // 直接跳转时展示最终状态，避免"点进去是一片空白"
+  step.value = deck.value?.slides[current.value]?.totalSteps ?? 0
 }
 
+/** 与演示模式一致的语义：先把本页分步走完，再翻页 */
 function nextSlide(): void {
-  selectSlide(current.value + 1)
+  const totalSteps = deck.value?.slides[current.value]?.totalSteps ?? 0
+  if (step.value < totalSteps) {
+    step.value += 1
+    return
+  }
+  if (current.value < (deck.value?.slides.length ?? 0) - 1) {
+    current.value += 1
+    step.value = 0
+  }
 }
 
 function previousSlide(): void {
-  selectSlide(current.value - 1)
+  if (step.value > 0) {
+    step.value -= 1
+    return
+  }
+  if (current.value > 0) {
+    current.value -= 1
+    step.value = deck.value?.slides[current.value]?.totalSteps ?? 0
+  }
+}
+
+let wheelLock = 0
+
+/** 滚轮翻页：节流 + 阈值，避免触控板惯性一次跳好几页 */
+function onStageWheel(event: WheelEvent): void {
+  if (presenting.value) return
+  const now = Date.now()
+  if (now - wheelLock < 380) return
+  if (Math.abs(event.deltaY) < 24) return
+  wheelLock = now
+  if (event.deltaY > 0) nextSlide()
+  else previousSlide()
 }
 
 function startPresent(): void {
@@ -173,6 +207,7 @@ function startPresent(): void {
 
 function onPresentClose(index: number): void {
   current.value = index
+  step.value = deck.value?.slides[index]?.totalSteps ?? 0
   presenting.value = false
 }
 
@@ -275,12 +310,13 @@ onBeforeUnmount(() => {
         @select="selectSlide"
       />
 
-      <section class="app__stage">
+      <section class="app__stage" @wheel.prevent="onStageWheel">
         <SlideStage
           v-if="deck && currentSlide"
           :key="`${currentSlide.number}-${currentSlide.layoutName}-${deck.config.theme}`"
           :slide="currentSlide"
           :config="deck.config"
+          :step="step"
           @overflow="setOverflow"
         />
         <EmptyState v-else-if="!compiling" @open="openPicker" @sample="loadSample" />
@@ -288,6 +324,9 @@ onBeforeUnmount(() => {
 
         <div v-if="deck && currentSlide" class="stage__overlay">
           <span v-if="overflow" class="chip chip--warn">内容可能溢出</span>
+          <span v-if="currentSlide.totalSteps > 0" class="chip">
+            分步 {{ step }} / {{ currentSlide.totalSteps }}
+          </span>
           <span class="chip">{{ current + 1 }} / {{ deck.slides.length }}</span>
         </div>
 
