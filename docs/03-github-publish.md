@@ -51,7 +51,28 @@ v1 先只准备 `base: './'` 与构建脚本，Pages 流程写入 README，不�
 - 提交信息：`feat: / fix: / docs: / chore: / test: / refactor:`
 - 每次提交包含 `Co-authored-by` 尾注（按工作区规则）。
 
-## 6. 回滚
+## 6. 实际执行记录（2026-11-28）
+
+| 步骤 | 结果 |
+|---|---|
+| `gh repo create md-slides --private` | ✅ 成功（`https://github.com/q269384828/md-slides`） |
+| `git push`（直连） | ❌ `Recv failure: Connection was reset` |
+| `git push`（经 `127.0.0.1:10090`） | ✅ 成功，`main` 已跟踪 `origin/main` |
+| topics | ✅ `markdown,slides,presentation,vue3,typescript,vite,oxlint` |
+| 构建 → `gh-pages` | ✅ 200 个文件已推送（含 `.nojekyll`） |
+| 启用 Pages（API） | ❌ `Your current plan does not support GitHub Pages for this repository. (HTTP 422)` |
+
+**关于推送失败**：本机 `.gitconfig` 里 `http.proxy` 被注释掉了，直连 GitHub 会被重置；
+实际是用 `git -c http.proxy=http://127.0.0.1:10090 -c https.proxy=http://127.0.0.1:10090 push` 通过的。
+若要长期生效，取消 `.gitconfig` 里那行注释即可（未擅自改动全局配置）。
+
+**关于 Pages**：GitHub Free 不支持**私有仓库**的 Pages。当前 `gh-pages` 分支已就绪，三条出路：
+
+1. 仓库转为 public → Pages 立即可用（`gh repo edit --visibility public` 后重跑本节第 4 步）；
+2. 升级到 Pro / Team → 私有仓库也能开 Pages；
+3. 换托管：Cloudflare Pages / Netlify / Vercel 均可直连该仓库，且支持私有仓库。
+
+## 7. 回滚
 
 ```powershell
 gh repo delete md-slides --yes      # 删除远端仓库（慎用）
