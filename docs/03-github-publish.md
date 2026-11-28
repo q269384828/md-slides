@@ -45,6 +45,24 @@ gh repo edit --add-topic markdown,slides,presentation,vue3,typescript,vite,oxlin
 
 v1 先只准备 `base: './'` 与构建脚本，Pages 流程写入 README，不自动创建（避免未经确认就产生公开站点）。
 
+### 4.1 发布 `dist` 到 `gh-pages`（手动，可重复）
+
+`dist` 在 `.gitignore` 里，因此用**临时 worktree**把构建产物推进 `gh-pages`，不污染 `main`：
+
+```powershell
+npm run build
+$tmp = 'F:\code\my-github\md-slides-ghp'
+git worktree add -f $tmp gh-pages
+Get-ChildItem $tmp -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+Copy-Item '.\dist\*' $tmp -Recurse -Force
+cd $tmp; git add -A
+git -c http.proxy=http://127.0.0.1:10090 commit -m 'deploy: gh-pages build'
+git -c http.proxy=http://127.0.0.1:10090 push origin gh-pages
+cd F:\code\my-github\md-slides; git worktree remove --force $tmp
+```
+
+`.nojekyll` 放在 `public/`，每次构建自动进 `dist`（否则 Jekyll 会忽略下划线开头的资源目录）。
+
 ## 5. 分支与提交约定
 
 - 主干 `main` 保持可构建；
